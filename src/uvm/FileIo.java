@@ -86,7 +86,15 @@ public final class FileIo {
         }
     }
 
-    private static byte[] readBytes(Path path, String what) throws UvmException {
+    /**
+     * Читает двоичный файл целиком.
+     *
+     * @param path путь к файлу
+     * @param what название файла для сообщений об ошибках
+     * @return содержимое файла
+     * @throws UvmException если файла нет, это каталог или его не удалось прочитать
+     */
+    public static byte[] readBytes(Path path, String what) throws UvmException {
         if (Files.isDirectory(path)) {
             throw new UvmException(what + " is a directory: " + path);
         }

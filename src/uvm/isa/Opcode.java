@@ -55,6 +55,16 @@ public enum Opcode {
     }
 
     /**
+     * Ищет команду по коду операции (значению поля A).
+     *
+     * @param code код операции
+     * @return команда или пустое значение, если код неизвестен
+     */
+    public static Optional<Opcode> byCode(int code) {
+        return Arrays.stream(values()).filter(op -> op.code == code).findFirst();
+    }
+
+    /**
      * Перечисляет мнемоники всех команд через запятую.
      *
      * @return список мнемоник

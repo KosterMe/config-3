@@ -2,9 +2,14 @@ package uvm;
 
 import uvm.asm.AsmOptionsTest;
 import uvm.asm.AsmParserTest;
+import uvm.isa.DecoderTest;
 import uvm.isa.EncoderTest;
 import uvm.isa.InstructionTest;
 import uvm.json.JsonParserTest;
+import uvm.vm.ExamplesTest;
+import uvm.vm.MachineTest;
+import uvm.vm.MemoryDumpTest;
+import uvm.vm.VmOptionsTest;
 
 /**
  * Запуск всех тестов проекта.
@@ -24,8 +29,13 @@ public final class TestRunner {
             JsonParserTest.run();
             InstructionTest.run();
             EncoderTest.run();
+            DecoderTest.run();
             AsmParserTest.run();
             AsmOptionsTest.run();
+            MachineTest.run();
+            VmOptionsTest.run();
+            MemoryDumpTest.run();
+            ExamplesTest.run();
             MainTest.run();
         } finally {
             TempFiles.clean();

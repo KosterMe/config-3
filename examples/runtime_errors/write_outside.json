@@ -1,0 +1,4 @@
+[
+  {"op": "load_const", "value": 7},
+  {"op": "write_mem", "address": 2147483647, "comment": "адрес помещается в поле B, но не в память"}
+]

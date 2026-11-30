@@ -1,6 +1,7 @@
 package uvm;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import uvm.isa.Encoder;
@@ -25,6 +26,8 @@ public final class MainTest {
         assemblerWritesBinary();
         assemblerFileErrors();
         assemblerProgramError();
+        interpreterDump();
+        interpreterErrors();
     }
 
     private static void usage() {
@@ -32,6 +35,7 @@ public final class MainTest {
         Check.equal("main: no tool code", EXIT_USAGE, none.code());
         Check.contains("main: no tool message", none.err(), "uvm: missing tool name");
         Check.contains("main: usage shown", none.err(), "usage: uvm asm");
+        Check.contains("main: usage of vm", none.err(), "uvm vm <program.bin> <dump.json> <start-end>");
         Cli unknown = Cli.run("compile");
         Check.equal("main: unknown tool code", EXIT_USAGE, unknown.code());
         Check.contains("main: unknown tool", unknown.err(), "uvm: unknown tool 'compile'");
@@ -87,6 +91,41 @@ public final class MainTest {
         Check.equal("main: program error message",
                 "uvm: command 1 (load_const): operand \"value\" = 40000 is out of range 0..32767\n",
                 result.err());
+    }
+
+    private static void interpreterDump() {
+        Path program = TempFiles.path("copy.bin");
+        Cli.run("asm", "examples/copy_array.json", program.toString());
+        Path dump = TempFiles.path("dumps/copy.json");
+        Cli result = Cli.run("vm", program.toString(), dump.toString(), "13-21");
+        Check.equal("main: vm code", 0, result.code());
+        Check.equal("main: vm output", "Executed commands: 20\nMemory dump 13-21 saved to " + dump + "\n",
+                result.out());
+        String text = new String(read(dump), StandardCharsets.UTF_8).replace("\r\n", "\n");
+        Check.equal("main: vm dump", "{\n  \"start\": 13,\n  \"end\": 21,\n  \"memory\": {\n"
+                + "    \"13\": 1000,\n    \"14\": 32767,\n    \"15\": 0,\n    \"16\": 0,\n    \"17\": 0,\n"
+                + "    \"18\": 0,\n    \"19\": 0,\n    \"20\": 5,\n    \"21\": 17\n  }\n}\n", text);
+    }
+
+    private static void interpreterErrors() {
+        Path dump = TempFiles.path("error-dump.json");
+        Cli range = Cli.run("vm", "p.bin", dump.toString(), "5-1");
+        Check.equal("main: vm bad range code", EXIT_USAGE, range.code());
+        Check.contains("main: vm bad range", range.err(), "uvm: invalid address range '5-1'");
+        Cli missing = Cli.run("vm", TempFiles.path("missing.bin").toString(), dump.toString(), "0-1");
+        Check.equal("main: vm missing program code", EXIT_ERROR, missing.code());
+        Check.contains("main: vm missing program", missing.err(), "uvm: program file not found: ");
+        Path bad = TempFiles.bytes("bad.bin", new byte[] {(byte) 0xB4, (byte) 0x9C, 0x00, 0x63});
+        Cli opcode = Cli.run("vm", bad.toString(), dump.toString(), "0-1");
+        Check.equal("main: vm unknown opcode", "uvm: unknown opcode 99 at offset 3\n", opcode.err());
+        Path empty = TempFiles.text("stack.json", "[{\"op\": \"write_mem\", \"address\": 0}]");
+        Path stack = TempFiles.path("stack.bin");
+        Cli.run("asm", empty.toString(), stack.toString());
+        Cli runtime = Cli.run("vm", stack.toString(), dump.toString(), "0-1");
+        Check.equal("main: vm runtime error code", EXIT_ERROR, runtime.code());
+        Check.equal("main: vm runtime error", "uvm: command 1 (write_mem) at offset 0: stack is empty\n",
+                runtime.err());
+        Check.isTrue("main: no dump after error", !Files.exists(dump));
     }
 
     private static byte[] read(Path file) {

@@ -1,0 +1,22 @@
+[
+  {"op": "load_const", "value": 5, "comment": "исходный массив по адресам 10..14"},
+  {"op": "write_mem", "address": 10},
+  {"op": "load_const", "value": 17},
+  {"op": "write_mem", "address": 11},
+  {"op": "load_const", "value": 42},
+  {"op": "write_mem", "address": 12},
+  {"op": "load_const", "value": 1000},
+  {"op": "write_mem", "address": 13},
+  {"op": "load_const", "value": 32767},
+  {"op": "write_mem", "address": 14},
+  {"op": "read_mem", "address": 10, "comment": "копирование в адреса 20..24"},
+  {"op": "write_mem", "address": 20},
+  {"op": "read_mem", "address": 11},
+  {"op": "write_mem", "address": 21},
+  {"op": "read_mem", "address": 12},
+  {"op": "write_mem", "address": 22},
+  {"op": "read_mem", "address": 13},
+  {"op": "write_mem", "address": 23},
+  {"op": "read_mem", "address": 14},
+  {"op": "write_mem", "address": 24}
+]

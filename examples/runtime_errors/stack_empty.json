@@ -1,0 +1,5 @@
+[
+  {"op": "load_const", "value": 1},
+  {"op": "write_mem", "address": 0},
+  {"op": "write_mem", "address": 1, "comment": "стек уже пуст"}
+]
