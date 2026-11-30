@@ -100,7 +100,5 @@ public final class MachineTest {
         Programs.fails("vm: write outside memory", "[{\"op\": \"load_const\", \"value\": 1},"
                 + "{\"op\": \"write_mem\", \"address\": 2147483647}]",
                 "command 2 (write_mem) at offset 3: address 2147483647 is outside data memory");
-        Programs.fails("vm: not is not implemented yet", "[{\"op\": \"load_const\", \"value\": 0},"
-                + "{\"op\": \"not\", \"offset\": 1}]", "command 2 (not) at offset 3: command is not implemented yet");
     }
 }

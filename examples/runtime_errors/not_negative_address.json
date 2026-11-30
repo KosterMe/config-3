@@ -1,0 +1,6 @@
+[
+  {"op": "load_const", "value": 0, "comment": "mem[1] = ~mem[0] = -1"},
+  {"op": "not", "offset": 1},
+  {"op": "read_mem", "address": 1, "comment": "на стек попадает -1 и используется как адрес"},
+  {"op": "not", "offset": 0}
+]

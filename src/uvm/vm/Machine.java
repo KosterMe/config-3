@@ -106,8 +106,22 @@ public final class Machine {
             case LOAD_CONST -> stack.push(operand);
             case READ_MEM -> stack.push(memory.read(operand));
             case WRITE_MEM -> memory.write(operand, pop());
-            default -> throw new VmException("command is not implemented yet");
+            case NOT -> bitwiseNot(operand);
         }
+    }
+
+    /**
+     * Побитовое «не» (АЛУ): со стека снимается адрес, значение по нему
+     * инвертируется и записывается по адресу «снятый адрес + смещение».
+     * Слово 32-битное со знаком, поэтому {@code ~x = -x - 1}.
+     *
+     * @param offset смещение адреса результата (поле B)
+     * @throws VmException если стек пуст или адрес вне памяти данных
+     */
+    private void bitwiseNot(int offset) throws VmException {
+        int address = pop();
+        int value = memory.read(address);
+        memory.write((long) address + offset, ~value);
     }
 
     private int pop() throws VmException {

@@ -9,6 +9,7 @@ import uvm.json.JsonParserTest;
 import uvm.vm.ExamplesTest;
 import uvm.vm.MachineTest;
 import uvm.vm.MemoryDumpTest;
+import uvm.vm.NotCommandTest;
 import uvm.vm.VmOptionsTest;
 
 /**
@@ -33,6 +34,7 @@ public final class TestRunner {
             AsmParserTest.run();
             AsmOptionsTest.run();
             MachineTest.run();
+            NotCommandTest.run();
             VmOptionsTest.run();
             MemoryDumpTest.run();
             ExamplesTest.run();
