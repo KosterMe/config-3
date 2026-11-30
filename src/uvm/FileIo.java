@@ -63,6 +63,29 @@ public final class FileIo {
         }
     }
 
+    /**
+     * Записывает файл целиком, недостающие каталоги на пути создаются.
+     *
+     * @param path путь к файлу
+     * @param content содержимое
+     * @param what название файла для сообщений об ошибках
+     * @throws UvmException если путь — каталог или файл не удалось записать
+     */
+    public static void write(Path path, byte[] content, String what) throws UvmException {
+        if (Files.isDirectory(path)) {
+            throw new UvmException(what + " is a directory: " + path);
+        }
+        try {
+            Path parent = path.toAbsolutePath().getParent();
+            if (parent != null) {
+                Files.createDirectories(parent);
+            }
+            Files.write(path, content);
+        } catch (IOException e) {
+            throw new UvmException("cannot write " + what + " '" + path + "': " + reason(e));
+        }
+    }
+
     private static byte[] readBytes(Path path, String what) throws UvmException {
         if (Files.isDirectory(path)) {
             throw new UvmException(what + " is a directory: " + path);
@@ -73,7 +96,12 @@ public final class FileIo {
         try {
             return Files.readAllBytes(path);
         } catch (IOException e) {
-            throw new UvmException("cannot read " + what + " '" + path + "': " + e.getMessage());
+            throw new UvmException("cannot read " + what + " '" + path + "': " + reason(e));
         }
+    }
+
+    private static String reason(IOException e) {
+        String name = e.getClass().getSimpleName();
+        return e.getMessage() == null ? name : name + ": " + e.getMessage();
     }
 }

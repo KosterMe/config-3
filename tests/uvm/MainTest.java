@@ -1,6 +1,9 @@
 package uvm;
 
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import uvm.isa.Encoder;
 
 /**
  * Тесты запуска инструментов из командной строки.
@@ -19,6 +22,7 @@ public final class MainTest {
     public static void run() {
         usage();
         assemblerTestMode();
+        assemblerWritesBinary();
         assemblerFileErrors();
         assemblerProgramError();
     }
@@ -43,10 +47,25 @@ public final class MainTest {
         Path output = TempFiles.path("spec.bin");
         Cli result = Cli.run("asm", "examples/spec_test.json", output.toString(), "--test");
         Check.equal("main: asm code", 0, result.code());
-        Check.equal("main: asm test mode output", "A=52, B=313\nA=12, B=1006\nA=121, B=857\n"
-                + "A=112, B=7\nTranslated commands: 4\n", result.out());
+        Check.equal("main: asm test mode output", "0xB4, 0x9C, 0x00\n0x0C, 0xF7, 0x01, 0x00, 0x00\n"
+                + "0xF9, 0xAC, 0x01, 0x00, 0x00\n0xF0, 0x03\nAssembled commands: 4 (15 bytes)\n", result.out());
         Cli quiet = Cli.run("asm", "examples/spec_test.json", output.toString());
-        Check.equal("main: asm normal mode output", "Translated commands: 4\n", quiet.out());
+        Check.equal("main: asm normal mode output", "Assembled commands: 4 (15 bytes)\n", quiet.out());
+    }
+
+    private static void assemblerWritesBinary() {
+        Path output = TempFiles.path("new/dir/spec.bin");
+        Cli result = Cli.run("asm", "examples/spec_test.json", output.toString());
+        Check.equal("main: asm creates directories", 0, result.code());
+        Check.equal("main: binary file content", "0xB4, 0x9C, 0x00, 0x0C, 0xF7, 0x01, 0x00, 0x00, "
+                + "0xF9, 0xAC, 0x01, 0x00, 0x00, 0xF0, 0x03", Encoder.toHex(read(output)));
+        Path empty = TempFiles.text("empty.json", "[]");
+        Cli emptyResult = Cli.run("asm", empty.toString(), TempFiles.path("empty.bin").toString());
+        Check.equal("main: empty program output", "Assembled commands: 0 (0 bytes)\n", emptyResult.out());
+        Check.equal("main: empty binary", 0, read(TempFiles.path("empty.bin")).length);
+        Cli directory = Cli.run("asm", "examples/spec_test.json", "examples");
+        Check.equal("main: output is directory code", EXIT_ERROR, directory.code());
+        Check.contains("main: output is directory", directory.err(), "uvm: output file is a directory: examples");
     }
 
     private static void assemblerFileErrors() {
@@ -68,5 +87,14 @@ public final class MainTest {
         Check.equal("main: program error message",
                 "uvm: command 1 (load_const): operand \"value\" = 40000 is out of range 0..32767\n",
                 result.err());
+    }
+
+    private static byte[] read(Path file) {
+        try {
+            return Files.readAllBytes(file);
+        } catch (IOException e) {
+            Check.isTrue("main: cannot read " + file, false);
+            return new byte[0];
+        }
     }
 }

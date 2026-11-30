@@ -2,6 +2,7 @@ package uvm;
 
 import uvm.asm.AsmOptionsTest;
 import uvm.asm.AsmParserTest;
+import uvm.isa.EncoderTest;
 import uvm.isa.InstructionTest;
 import uvm.json.JsonParserTest;
 
@@ -22,6 +23,7 @@ public final class TestRunner {
         try {
             JsonParserTest.run();
             InstructionTest.run();
+            EncoderTest.run();
             AsmParserTest.run();
             AsmOptionsTest.run();
             MainTest.run();

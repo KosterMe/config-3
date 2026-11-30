@@ -12,6 +12,7 @@ call :show "Unknown option" asm examples\spec_test.json out\a.bin --verbose
 call :show "Output equals source" asm examples\spec_test.json examples\spec_test.json
 call :show "Source file not found" asm examples\missing.json out\a.bin
 call :show "Source is a directory" asm examples out\a.bin
+call :show "Output is a directory" asm examples\spec_test.json examples
 
 for %%f in (examples\errors\*.json) do call :show "%%f" asm %%f out\error.bin --test
 exit /b 0

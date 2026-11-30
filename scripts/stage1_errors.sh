@@ -18,6 +18,7 @@ show "Unknown option" asm examples/spec_test.json out/a.bin --verbose
 show "Output equals source" asm examples/spec_test.json examples/spec_test.json
 show "Source file not found" asm examples/missing.json out/a.bin
 show "Source is a directory" asm examples out/a.bin
+show "Output is a directory" asm examples/spec_test.json examples
 
 for file in examples/errors/*.json; do
     show "$file" asm "$file" out/error.bin --test
