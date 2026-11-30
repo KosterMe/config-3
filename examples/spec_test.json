@@ -1,0 +1,6 @@
+[
+  {"op": "load_const", "value": 313, "comment": "тест из спецификации: A=52, B=313"},
+  {"op": "read_mem", "address": 1006, "comment": "тест из спецификации: A=12, B=1006"},
+  {"op": "write_mem", "address": 857, "comment": "тест из спецификации: A=121, B=857"},
+  {"op": "not", "offset": 7, "comment": "тест из спецификации: A=112, B=7"}
+]
