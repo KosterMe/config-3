@@ -3,6 +3,9 @@ chcp 65001 > nul
 setlocal
 rem Этап 4: побитовое «не» с сохранением результатов в память.
 cd /d "%~dp0.."
+call run.bat help > nul
+if errorlevel 1 exit /b 1
+set UVM_BUILT=1
 
 echo === examples\not_demo.json ===
 type examples\not_demo.json

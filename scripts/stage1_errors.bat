@@ -3,6 +3,9 @@ chcp 65001 > nul
 setlocal
 rem Этап 1: ошибки в аргументах ассемблера и в тексте программы.
 cd /d "%~dp0.."
+call run.bat help > nul
+if errorlevel 1 exit /b 1
+set UVM_BUILT=1
 
 call :show "No arguments"
 call :show "Unknown tool" compile examples\spec_test.json

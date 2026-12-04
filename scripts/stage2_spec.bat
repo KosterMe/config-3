@@ -3,6 +3,9 @@ chcp 65001 > nul
 setlocal
 rem Этап 2: машинный код программы с тестами из спецификации УВМ.
 cd /d "%~dp0.."
+call run.bat help > nul
+if errorlevel 1 exit /b 1
+set UVM_BUILT=1
 
 echo === examples\spec_test.json ===
 type examples\spec_test.json

@@ -3,6 +3,9 @@ chcp 65001 > nul
 setlocal
 rem Этап 3: программа копирования массива с адресов 10..14 на адреса 20..24.
 cd /d "%~dp0.."
+call run.bat help > nul
+if errorlevel 1 exit /b 1
+set UVM_BUILT=1
 
 echo === examples\copy_array.json ===
 type examples\copy_array.json
